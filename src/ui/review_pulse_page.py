@@ -177,7 +177,7 @@ function makePlatformCard(segment) {
       const title = document.createElement("strong");
       const detail = document.createElement("span");
       title.textContent = item.theme;
-      detail.textContent = `${number(item.negative_count)} 1–2★ · ${item.share_pct}% of analyzed reviews`;
+      detail.textContent = `${number(item.negative_count)} 1–2★ · ${item.negative_share_of_analyzed_pct}% of analyzed reviews`;
       row.append(title, detail);
       issues.append(row);
     });

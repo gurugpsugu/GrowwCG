@@ -105,6 +105,7 @@ THEME_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "easy", "easy to use", "simple", "user interface", "interface", "beginner",
             "clean", "clear", "navigation", "intuitive", "user friendly", "user-friendly",
+            "user experience", "ui", "ux", "ui/ux", "design",
         ),
     ),
 )
@@ -176,10 +177,14 @@ def _review_text(row: dict[str, str]) -> str:
 @lru_cache(maxsize=16384)
 def classify_review(text: str) -> str:
     normalized = re.sub(r"\s+", " ", text.casefold())
-    for theme, patterns in _THEME_PATTERNS:
-        if patterns.search(normalized):
-            return theme
-    return "Other / unclear"
+    best_theme = "Other / unclear"
+    best_score = 0
+    for theme, pattern in _THEME_PATTERNS:
+        score = len(pattern.findall(normalized))
+        if score > best_score:
+            best_theme = theme
+            best_score = score
+    return best_theme
 
 
 def _is_generic_praise(text: str, rating: int | None) -> bool:

@@ -102,6 +102,7 @@ class ReviewPulseDataTests(unittest.TestCase):
         self.assertEqual(android["low_star_share_pct"], 33.3)
         self.assertEqual(ios["low_star_share_pct"], 50.0)
         self.assertEqual(android["top_issues"][0]["theme"], "Trading and orders")
+        self.assertEqual(android["top_issues"][0]["negative_share_of_analyzed_pct"], 33.3)
         self.assertEqual(ios["top_issues"][0]["theme"], "Account and support")
         self.assertEqual(android["label"], "Google Play · Android")
         self.assertEqual(ios["label"], "Apple App Store · iOS")
@@ -245,6 +246,10 @@ class ReviewPulseDataTests(unittest.TestCase):
         self.assertEqual(classify_review("Fake appa lost my money"), "Account and support")
         self.assertEqual(classify_review("Basic good but improvement hona hai aapko"), "Feature requests")
         self.assertEqual(classify_review("Freze app"), "App reliability")
+        self.assertEqual(
+            classify_review("Trading app is good, but the user interface and design are confusing"),
+            "Ease of use",
+        )
         self.assertEqual(_fee_mentions("Coffee is nice, but the app is easy to use"), [])
 
     def test_review_results_redact_identifiers_and_only_allow_known_store_links(self):
