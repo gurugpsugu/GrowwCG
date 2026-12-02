@@ -56,7 +56,8 @@ THEME_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "verification", "ticket", "login", "log in", "sign in", "sign up", "signup",
             "register", "otp", "amount deducted", "money deducted", "not credited",
             "amount stuck", "money stuck", "funds stuck", "lost my money", "money lost",
-            "amount not deposited", "not deposited", "usd amount",
+            "amount not deposited", "not deposited", "usd amount", "wallet",
+            "wallet balance", "balance not showing", "balance not updated",
         ),
     ),
     (
@@ -77,7 +78,7 @@ THEME_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "Mutual funds",
-        ("mutual fund", "sip", "nav", "redemption", "redeem", "portfolio", "elss", "scheme", "fund"),
+        ("mutual fund", "sip", "nav", "redemption", "redeem", "portfolio", "elss", "scheme"),
     ),
     (
         "Device and notifications",

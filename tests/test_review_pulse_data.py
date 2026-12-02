@@ -247,6 +247,11 @@ class ReviewPulseDataTests(unittest.TestCase):
         self.assertEqual(classify_review("Basic good but improvement hona hai aapko"), "Feature requests")
         self.assertEqual(classify_review("Freze app"), "App reliability")
         self.assertEqual(
+            classify_review("Fund balance not showing while my wallet is delayed"),
+            "Account and support",
+        )
+        self.assertEqual(classify_review("My mutual fund SIP NAV is not updated"), "Mutual funds")
+        self.assertEqual(
             classify_review("Trading app is good, but the user interface and design are confusing"),
             "Ease of use",
         )
