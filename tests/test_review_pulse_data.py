@@ -4,9 +4,10 @@ import unittest
 from pathlib import Path
 
 from src.review_intelligence.pulse_data import (
+    _fee_mentions,
     build_pulse,
+    classify_review,
     list_reviews,
-    redact_review_text,
     validate_search_term,
 )
 from src.review_intelligence.prepare_public_snapshot import prepare_public_snapshot
@@ -18,7 +19,7 @@ class ReviewPulseDataTests(unittest.TestCase):
             {
                 "platform": "Google Play",
                 "rating": "5",
-                "review_date": "2026-11-25",
+                "review_date": "2026-11-24",
                 "review_title": "",
                 "review_text": "Good app",
             },
@@ -32,7 +33,7 @@ class ReviewPulseDataTests(unittest.TestCase):
             {
                 "platform": "Apple App Store",
                 "rating": "2",
-                "review_date": "2026-11-23",
+                "review_date": "2026-11-24",
                 "review_title": "",
                 "review_text": "Brokerage charges are unclear to users",
             },
@@ -72,7 +73,7 @@ class ReviewPulseDataTests(unittest.TestCase):
             {
                 "platform": "Google Play",
                 "rating": "5",
-                "review_date": "2026-11-22",
+                "review_date": "2026-11-23",
                 "review_title": "",
                 "review_text": "Easy clean interface for new investors",
             },
@@ -104,6 +105,147 @@ class ReviewPulseDataTests(unittest.TestCase):
         self.assertEqual(ios["top_issues"][0]["theme"], "Account and support")
         self.assertEqual(android["label"], "Google Play · Android")
         self.assertEqual(ios["label"], "Apple App Store · iOS")
+
+    def test_platform_comparison_uses_only_the_shared_date_window(self):
+        rows = [
+            {
+                "platform": "Google Play",
+                "rating": "1",
+                "review_date": "2026-10-16",
+                "review_title": "",
+                "review_text": "Android order failed after placing it",
+            },
+            {
+                "platform": "Google Play",
+                "rating": "1",
+                "review_date": "2026-11-24",
+                "review_title": "",
+                "review_text": "Android order failed again after placing it",
+            },
+            {
+                "platform": "Apple App Store",
+                "rating": "2",
+                "review_date": "2026-09-03",
+                "review_title": "",
+                "review_text": "Older iOS review about support not responding",
+            },
+            {
+                "platform": "Apple App Store",
+                "rating": "2",
+                "review_date": "2026-10-16",
+                "review_title": "",
+                "review_text": "iOS support has not responded to my ticket",
+            },
+            {
+                "platform": "Apple App Store",
+                "rating": "2",
+                "review_date": "2026-11-24",
+                "review_title": "",
+                "review_text": "iOS support has not resolved this account issue",
+            },
+        ]
+
+        result = build_pulse(rows)
+
+        self.assertEqual(result["source_dataset_reviews"], 5)
+        self.assertEqual(result["source_platform_counts"], {"Google Play": 2, "Apple App Store": 3})
+        self.assertEqual(result["comparison_window"]["from"], "2026-10-16")
+        self.assertEqual(result["comparison_window"]["to"], "2026-11-24")
+        self.assertEqual(result["comparison_window"]["excluded_reviews"], 1)
+        self.assertEqual(result["platform_counts"], {"Google Play": 2, "Apple App Store": 2})
+        self.assertEqual(result["dataset_reviews"], 4)
+
+    def test_non_overlapping_dates_do_not_produce_a_comparable_platform_summary(self):
+        rows = [
+            {
+                "platform": "Google Play",
+                "rating": "1",
+                "review_date": "2026-10-01",
+                "review_title": "",
+                "review_text": "Android order failed after placing it",
+            },
+            {
+                "platform": "Apple App Store",
+                "rating": "2",
+                "review_date": "2026-10-03",
+                "review_title": "",
+                "review_text": "iOS support has not responded to my ticket",
+            },
+        ]
+
+        result = build_pulse(rows)
+
+        self.assertEqual(result["comparison_window"]["status"], "no-overlap")
+        self.assertEqual(result["dataset_reviews"], 0)
+        self.assertFalse(result["cross_platform_divergence"]["available"])
+
+        sparse_rows = [
+            {
+                "platform": "Google Play",
+                "rating": "1",
+                "review_date": "2026-10-01",
+                "review_title": "",
+                "review_text": "Android order failed after placing it",
+            },
+            {
+                "platform": "Google Play",
+                "rating": "1",
+                "review_date": "2026-10-10",
+                "review_title": "",
+                "review_text": "Android order failed again after placing it",
+            },
+            {
+                "platform": "Apple App Store",
+                "rating": "2",
+                "review_date": "2026-10-05",
+                "review_title": "",
+                "review_text": "iOS support has not responded to my ticket",
+            },
+        ]
+        sparse_result = build_pulse(sparse_rows)
+
+        self.assertEqual(sparse_result["comparison_window"]["status"], "no-overlap")
+        self.assertEqual(sparse_result["dataset_reviews"], 0)
+
+    def test_theme_evidence_includes_platform_breakdown_and_redacted_quotes(self):
+        rows = [
+            {
+                "platform": "Google Play",
+                "rating": "1",
+                "review_date": "2026-10-16",
+                "review_title": "App crash",
+                "review_text": "The app crashes often contact tester@example.com for details",
+            },
+            {
+                "platform": "Apple App Store",
+                "rating": "2",
+                "review_date": "2026-10-16",
+                "review_title": "App crash",
+                "review_text": "The app crashes often and stops working",
+            },
+        ]
+
+        result = build_pulse(rows)
+        theme = next(item for item in result["themes"] if item["theme"] == "App reliability")
+
+        self.assertEqual(theme["platform_counts"], {"Google Play": 1, "Apple App Store": 1})
+        self.assertEqual(len(theme["supporting_reviews"]), 2)
+        self.assertEqual(
+            {example["platform"] for example in theme["supporting_reviews"]},
+            {"Google Play", "Apple App Store"},
+        )
+        self.assertTrue(all("tester@example.com" not in example["quote"] for example in theme["supporting_reviews"]))
+        self.assertTrue(result["cross_platform_divergence"]["available"])
+
+    def test_targeted_theme_rules_cover_access_devices_and_investing_education(self):
+        self.assertEqual(classify_review("I cannot sign up to my account"), "Account and support")
+        self.assertEqual(classify_review("Please create an iPad native app"), "Device and notifications")
+        self.assertEqual(classify_review("Teach me how to read a candle chart"), "Investing education")
+        self.assertEqual(classify_review("Good app for treading"), "Trading and orders")
+        self.assertEqual(classify_review("Fake appa lost my money"), "Account and support")
+        self.assertEqual(classify_review("Basic good but improvement hona hai aapko"), "Feature requests")
+        self.assertEqual(classify_review("Freze app"), "App reliability")
+        self.assertEqual(_fee_mentions("Coffee is nice, but the app is easy to use"), [])
 
     def test_review_results_redact_identifiers_and_only_allow_known_store_links(self):
         rows = [{

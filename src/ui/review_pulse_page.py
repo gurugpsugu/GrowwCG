@@ -5,7 +5,7 @@ PAGE_STYLE = """
 :root{color-scheme:light;--ink:#17221e;--muted:#65716b;--line:#dce4df;--paper:#f5f8f6;--card:#fff;--green:#147d52;--green-soft:#e5f3eb;--amber:#99610b;--amber-soft:#fff5df;--red:#a43b37}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--green)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6aa889;outline-offset:2px}.skip{position:absolute;left:-10000px;top:auto}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.7rem;z-index:5}.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}.nav{max-width:1180px;margin:auto;min-height:68px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:1.2rem;font-weight:750;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}.navlinks{display:flex;gap:20px;align-items:center}.navlinks a{text-decoration:none;color:var(--muted);font-size:.92rem}.navlinks a[aria-current=page]{color:var(--ink);font-weight:700}.wrap{max-width:1180px;margin:0 auto;padding:42px 24px 70px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;color:var(--green);font-size:.72rem;font-weight:750}.hero{max-width:830px;margin-bottom:28px}.hero h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.08;letter-spacing:-.055em;margin:.45rem 0 1rem}.hero p{color:var(--muted);font-size:1.04rem;max-width:740px}.notice{border:1px solid #ead8ad;background:var(--amber-soft);color:#61450d;padding:12px 15px;border-radius:10px;font-size:.88rem;margin:20px 0}.grid{display:grid;gap:16px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0}.card,.metric{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}.metric span{display:block;color:var(--muted);font-size:.84rem}.metric strong{display:block;font-size:1.75rem;letter-spacing:-.04em;margin-top:3px}.layout{grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);align-items:start}.card h2{margin:0 0 7px;font-size:1.2rem;letter-spacing:-.025em}.sub{color:var(--muted);font-size:.9rem;margin:0 0 18px}.issue{border-top:1px solid var(--line);padding:15px 0}.issue:first-child{border-top:0}.issue-head{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:650}.issue-count{font-variant-numeric:tabular-nums;white-space:nowrap}.bar{height:7px;background:#edf1ee;border-radius:99px;margin:10px 0 7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:99px}.minor{font-size:.82rem;color:var(--muted)}.chip{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;background:var(--green-soft);color:#235e43;font-size:.75rem;font-weight:650}.fee-list{list-style:none;padding:0;margin:0}.fee-list li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}.fee-list li:last-child{border-bottom:0}.draft{width:100%;min-height:170px;border:1px solid var(--line);border-radius:9px;padding:12px;background:#fbfdfb;color:var(--ink);font:inherit;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.button{border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:#fff;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}.button.primary{background:var(--green);color:white;border-color:var(--green)}.status{min-height:1.5em;margin:12px 0 0;font-size:.88rem;color:var(--green);font-weight:650}.pipeline{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px}.step{border-top:2px solid #bad8c8;padding-top:12px}.step strong{display:block}.step span{font-size:.82rem;color:var(--muted)}.toolbar{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;margin:20px 0}.field label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 5px}.field input,.field select{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;color:var(--ink);font:inherit}.review-list{display:grid;gap:11px}.review{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.review-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:9px}.review-meta strong{font-size:.87rem}.review p{margin:0 0 10px;overflow-wrap:anywhere}.review-footer{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--muted)}.pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0}.empty{padding:30px;text-align:center;color:var(--muted)}.workflow{display:grid;gap:12px;counter-reset:phase}.workflow article{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:12px}.workflow article:before{counter-increment:phase;content:counter(phase);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:750}.workflow h2{margin:0 0 5px;font-size:1rem}.workflow p{margin:0;color:var(--muted);font-size:.92rem}.footer{border-top:1px solid var(--line);background:#fff;padding:19px 24px;color:var(--muted);font-size:.82rem}.footer-inner{max-width:1180px;margin:auto;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:span 2}}@media(max-width:540px){.nav{padding:0 16px;align-items:flex-start;flex-direction:column;justify-content:center;gap:5px}.navlinks{gap:14px;overflow:auto;max-width:100%;padding-bottom:8px}.wrap{padding:30px 16px 48px}.metrics{gap:9px}.metric,.card{padding:15px}.metric strong{font-size:1.45rem}.toolbar{grid-template-columns:1fr}.toolbar .search{grid-column:auto}.review-footer{flex-direction:column;gap:4px}}
-.platform-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.platform-card{border:1px solid var(--line);border-radius:11px;padding:15px;background:#fbfdfb}.platform-card h3{margin:0 0 4px;font-size:1rem}.platform-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.platform-stat{padding:9px;border-radius:8px;background:#fff}.platform-stat span{display:block;color:var(--muted);font-size:.72rem}.platform-stat strong{font-variant-numeric:tabular-nums}.platform-issue{border-top:1px solid var(--line);padding:9px 0}.platform-issue:first-child{border-top:0}.platform-issue strong{display:block;font-size:.86rem}.platform-issue span{font-size:.77rem;color:var(--muted)}@media(max-width:700px){.platform-grid{grid-template-columns:1fr}}
+.platform-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.platform-card{border:1px solid var(--line);border-radius:11px;padding:15px;background:#fbfdfb}.platform-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.platform-card h3{margin:0 0 4px;font-size:1rem}.platform-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.platform-stat{padding:9px;border-radius:8px;background:#fff}.platform-stat span{display:block;color:var(--muted);font-size:.72rem}.platform-stat strong{font-variant-numeric:tabular-nums}.platform-issue{border-top:1px solid var(--line);padding:9px 0}.platform-issue:first-child{border-top:0}.platform-issue strong{display:block;font-size:.86rem}.platform-issue span{font-size:.77rem;color:var(--muted)}.evidence{display:grid;gap:7px;margin-top:10px}.quote{margin:0;padding:9px 11px;border-left:3px solid #bad8c8;background:#f7faf8;font-size:.86rem}.quote cite{display:block;margin-top:4px;color:var(--muted);font-size:.76rem;font-style:normal}.divergence-list{margin:8px 0 0;padding-left:20px}.divergence-list li{margin:6px 0}.sample-note{margin-top:10px}@media(max-width:700px){.platform-grid{grid-template-columns:1fr}}
 </style>
 """
 
@@ -45,25 +45,31 @@ PULSE_PAGE = _page(
 <section class="hero">
   <div class="eyebrow">Customer feedback · Review snapshot</div>
   <h1>A weekly read on what customers are saying.</h1>
-  <p>Explore recurring signals in the supplied public app-store review snapshot, then review an editable pulse draft before sharing.</p>
+  <p>Explore recurring signals in the supplied public app-store review snapshot, aligned to the date range shared by both stores.</p>
   <div id="coverage" class="chip" aria-live="polite">Loading snapshot…</div>
 </section>
-<div class="notice">Prototype limits: this page uses a local keyword-based analysis, not AI agents or live review collection. Counts are triage signals—not verified causes or representative customer sentiment. Draft approval is session-only; nothing is published or saved.</div>
+<div class="notice">Prototype limits: this page uses local keyword rules, not AI agents or live review collection. Counts and examples are descriptive signals—not verified causes or representative customer sentiment. Draft approval is session-only; nothing is published or saved.</div>
 <section class="grid metrics" aria-label="Review snapshot summary">
-  <div class="metric"><span>Reviews in snapshot</span><strong id="metric-total">—</strong></div>
-  <div class="metric"><span>Used in theme counts</span><strong id="metric-analyzed">—</strong></div>
-  <div class="metric"><span>1–2★ reviews</span><strong id="metric-low">—</strong></div>
+  <div class="metric"><span>Reviews in source snapshot</span><strong id="metric-total">—</strong></div>
+  <div class="metric"><span>Used in aligned theme counts</span><strong id="metric-analyzed">—</strong></div>
+  <div class="metric"><span>1–2★ reviews in comparison</span><strong id="metric-low">—</strong></div>
   <div class="metric"><span>Store sources</span><strong id="metric-platforms">—</strong></div>
 </section>
 <section class="card" aria-labelledby="platform-heading">
   <h2 id="platform-heading">Android and iOS, side by side</h2>
-  <p class="sub">Both segments use the same snapshot window and inclusion rules. Rates use each platform’s own denominator; sample sizes are shown for context.</p>
+  <p class="sub">Both segments use the same overlapping date window and inclusion rules. Each rate uses that platform’s own denominator; sample sizes appear beside the platform name.</p>
+  <p id="comparison-note" class="minor sample-note" aria-live="polite">Checking platform date coverage…</p>
   <div id="platform-segments" class="grid platform-grid" aria-live="polite"><p class="sub">Loading platform comparison…</p></div>
+</section>
+<section class="card" style="margin-top:16px" aria-labelledby="divergence-heading">
+  <h2 id="divergence-heading">Cross-platform divergence</h2>
+  <p class="sub">Theme shares compare each platform’s analyzed reviews in the aligned window. Differences are descriptive, not a significance test.</p>
+  <div id="divergence" aria-live="polite">Loading cross-platform signals…</div>
 </section>
 <div class="grid layout">
   <section class="card">
     <h2>Signals to review</h2>
-    <p class="sub">Themes among low-rated reviews. Low ratings are a triage signal, not proof of cause.</p>
+    <p class="sub">Themes among low-rated reviews, with counts, platform breakdowns, and real redacted snapshot excerpts. Low ratings are a triage signal, not proof of cause.</p>
     <div id="issues" aria-live="polite"><p class="sub">Loading themes…</p></div>
   </section>
   <section class="card">
@@ -116,22 +122,41 @@ function makeIssue(item, max) {
   bar.append(fill);
   const note = document.createElement("div");
   note.className = "minor";
-  note.textContent = `1–2★ share in this theme: ${item.negative_share_pct}% · ${number(item.review_count)} reviews total`;
-  row.append(head, bar, note);
+  const platformCounts = Object.entries(item.platform_counts)
+    .map(([platform, count]) => `${platform}: ${number(count)}`).join(" · ");
+  note.textContent = `1–2★ share in this theme: ${item.negative_share_pct}% · ${number(item.review_count)} reviews total · ${platformCounts}`;
+  const evidence = document.createElement("div");
+  evidence.className = "evidence";
+  item.supporting_reviews.forEach(example => {
+    const quote = document.createElement("blockquote");
+    quote.className = "quote";
+    quote.textContent = `“${example.quote}”`;
+    const cite = document.createElement("cite");
+    cite.textContent = `${example.platform} · ${example.rating === null ? "Rating unavailable" : `${example.rating}★`} · ${example.date || "Date unavailable"}`;
+    quote.append(cite);
+    evidence.append(quote);
+  });
+  row.append(head, bar, note, evidence);
   return row;
 }
 function makePlatformCard(segment) {
   const card = document.createElement("article");
   card.className = "platform-card";
+  const titleRow = document.createElement("div");
+  titleRow.className = "platform-title";
   const heading = document.createElement("h3");
   heading.textContent = segment.label;
+  const sample = document.createElement("span");
+  sample.className = "chip";
+  sample.textContent = `n=${number(segment.dataset_reviews)}`;
+  titleRow.append(heading, sample);
   const range = document.createElement("p");
   range.className = "minor";
   range.textContent = `${segment.date_range.from || "Date unavailable"} — ${segment.date_range.to || "Date unavailable"}`;
   const stats = document.createElement("div");
   stats.className = "platform-stats";
   for (const [label, value] of [
-    ["Snapshot", number(segment.dataset_reviews)],
+    ["Average rating", segment.average_rating === null ? "Unavailable" : `${segment.average_rating}★`],
     ["Analyzed", number(segment.analyzed_reviews)],
     ["1–2★ of rated", `${segment.low_star_share_pct}%`]
   ]) {
@@ -159,35 +184,108 @@ function makePlatformCard(segment) {
   } else {
     issues.textContent = "No low-rated themes in the analyzed set.";
   }
-  card.append(heading, range, stats, issues);
+  card.append(titleRow, range, stats, issues);
   return card;
 }
+function renderDivergence(data) {
+  const root = document.getElementById("divergence");
+  root.replaceChildren();
+  const result = data.cross_platform_divergence;
+  if (!result.available) {
+    root.textContent = result.reason;
+    return;
+  }
+  const labels = {"Google Play": "Android", "Apple App Store": "iOS"};
+  const leading = document.createElement("p");
+  leading.className = "minor";
+  leading.textContent = "Leading 1–2★ theme by share of analyzed reviews: " +
+    result.platforms.map(platform => {
+      const item = result.leading_low_star_themes[platform];
+      return item
+        ? `${labels[platform]} — ${item.theme} (${number(item.negative_count)} reviews, ${item.negative_share_of_analyzed_pct}%)`
+        : `${labels[platform]} — no low-rated theme identified`;
+    }).join(" · ");
+  root.append(leading);
+
+  const unclear = document.createElement("p");
+  unclear.className = "minor";
+  unclear.textContent = `Unclassified share (rule-coverage indicator): Android ${result.unclassified_share_pct["Google Play"]}% · iOS ${result.unclassified_share_pct["Apple App Store"]}%.`;
+  root.append(unclear);
+
+  const commonHeading = document.createElement("strong");
+  commonHeading.textContent = "Themes appearing on both platforms";
+  root.append(commonHeading);
+  const commonList = document.createElement("ul");
+  commonList.className = "divergence-list";
+  if (result.common_themes.length) {
+    result.common_themes.forEach(item => {
+      const line = document.createElement("li");
+      line.textContent = `${item.theme}: Android ${item.left_share_pct}% · iOS ${item.right_share_pct}%`;
+      commonList.append(line);
+    });
+  } else {
+    const line = document.createElement("li");
+    line.textContent = "No shared themes were identified in this sample.";
+    commonList.append(line);
+  }
+  root.append(commonList);
+
+  const differenceHeading = document.createElement("strong");
+  differenceHeading.textContent = "Largest observed share differences";
+  root.append(differenceHeading);
+  const differenceList = document.createElement("ul");
+  differenceList.className = "divergence-list";
+  result.largest_share_differences.forEach(item => {
+    const line = document.createElement("li");
+    line.textContent = `${item.theme}: Android ${item.left_share_pct}% vs iOS ${item.right_share_pct}% · ${item.difference_pp} percentage-point gap`;
+    differenceList.append(line);
+  });
+  root.append(differenceList);
+}
 function pulseDraft(data) {
-  const range = data.date_range.from && data.date_range.to
-    ? `${data.date_range.from} to ${data.date_range.to}` : "an undated period";
+  const range = data.comparison_window.from && data.comparison_window.to
+    ? `${data.comparison_window.from} to ${data.comparison_window.to}` : "no shared date period";
   const topics = data.top_issues.length
     ? data.top_issues.map(item => `${item.theme} (${number(item.negative_count)} low-rated mentions)`).join("; ")
     : "no recurring low-rated themes were found";
-  return `GrowwCG review pulse — ${range}\n\nThe local snapshot contains ${number(data.dataset_reviews)} public review records. ${number(data.analyzed_reviews)} met the prototype's minimum length and non-generic criteria for theme analysis. Among 1–2★ reviews, the leading keyword-classified themes were: ${topics}.\n\nFee-related keyword matches are shown separately and do not establish that a fee was misunderstood or incorrectly charged. This first-pass analysis is not representative customer research; verify examples and any fee details with a human reviewer before sharing.`;
+  const platformSamples = Object.entries(data.platform_counts)
+    .map(([platform, count]) => `${platform} n=${number(count)}`).join("; ");
+  return `GrowwCG review pulse — ${range}\n\nThe source snapshot contains ${number(data.source_dataset_reviews)} records; ${number(data.dataset_reviews)} fall within the shared comparison window (${platformSamples}). ${number(data.analyzed_reviews)} met the prototype's minimum length and non-generic criteria for theme analysis. Among 1–2★ reviews, the leading keyword-classified themes were: ${topics}.\n\nExamples shown are redacted excerpts from this snapshot. Fee-related keyword matches are shown separately and do not establish that a fee was misunderstood or incorrectly charged. This first-pass analysis is not representative customer research; verify examples and any fee details with a human reviewer before sharing.`;
 }
 async function loadPulse() {
   const response = await fetch("/api/pulse", {headers: {Accept: "application/json"}});
   if (!response.ok) throw new Error("Could not load the review snapshot.");
   const data = await response.json();
-  const range = data.date_range.from && data.date_range.to
-    ? `${data.date_range.from} — ${data.date_range.to}` : "Date range unavailable";
-  setText("coverage", `${range} · ${number(data.dataset_reviews)} records`);
-  setText("metric-total", number(data.dataset_reviews));
+  const range = data.comparison_window.from && data.comparison_window.to
+    ? `${data.comparison_window.from} — ${data.comparison_window.to}` : "No shared date window";
+  const platformSamples = Object.entries(data.platform_counts)
+    .map(([platform, count]) => `${platform}: n=${number(count)}`).join(" · ");
+  setText("coverage", `${range} · ${platformSamples || "comparison unavailable"}`);
+  setText("metric-total", number(data.source_dataset_reviews));
   setText("metric-analyzed", number(data.analyzed_reviews));
   const low = (data.rating_counts["1"] || 0) + (data.rating_counts["2"] || 0);
   setText("metric-low", number(low));
   setText("metric-platforms", number(Object.keys(data.platform_counts).length));
+
+  const sourceCoverage = Object.entries(data.source_date_ranges)
+    .map(([platform, dates]) => `${platform}: ${dates.from || "date missing"} — ${dates.to || "date missing"} (source n=${number(data.source_platform_counts[platform])}; aligned n=${number(data.platform_counts[platform] || 0)})`)
+    .join(" · ");
+  setText(
+    "comparison-note",
+    data.comparison_window.status === "available"
+      ? `Shared window: ${range}. Full snapshot coverage: ${sourceCoverage}. ${number(data.comparison_window.excluded_reviews)} records fall outside the shared window or have no valid date.`
+      : `Platform comparison unavailable (${data.comparison_window.status}). ${sourceCoverage}`
+  );
 
   const platformSegments = document.getElementById("platform-segments");
   platformSegments.replaceChildren();
   Object.values(data.platform_segments).forEach(segment => {
     platformSegments.append(makePlatformCard(segment));
   });
+  if (!Object.keys(data.platform_segments).length) {
+    platformSegments.textContent = "No reviews can be compared until both platform samples have valid, overlapping dates.";
+  }
+  renderDivergence(data);
 
   const issues = document.getElementById("issues");
   issues.replaceChildren();
@@ -244,7 +342,7 @@ REVIEWS_PAGE = _page(
   <h1>Read the source reviews.</h1>
   <p>Search and filter the supplied public app-store review snapshot. Common identifiers are redacted before review text is returned to the page.</p>
 </section>
-<div class="notice">Search terms stay in this browser request and are not saved. Do not enter personal or account identifiers. The review text is user-generated content and may be inaccurate or offensive.</div>
+<div class="notice">Search terms stay in this browser request and are not saved. Do not enter personal or account identifiers. App version is not included in the supplied snapshot, so it cannot be shown. The review text is user-generated content and may be inaccurate or offensive.</div>
 <form class="toolbar" id="filters">
   <div class="field"><label for="source">Store</label><select id="source"><option value="">All stores</option><option>Google Play</option><option>Apple App Store</option></select></div>
   <div class="field"><label for="rating">Rating</label><select id="rating"><option value="">All ratings</option><option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option><option value="4">4 stars</option><option value="5">5 stars</option></select></div>
@@ -359,8 +457,8 @@ ABOUT_PAGE = _page(
   <p>GrowwCG is an independent prototype inspired by a human-reviewed weekly feedback workflow. The current build is intentionally honest about what is and is not automated.</p>
 </section>
 <div class="workflow">
-  <article><div><h2>Load the supplied snapshot</h2><p>The app reads <code>data/groww_reviews.csv</code> locally. It does not collect new app-store reviews or crawl the web.</p></div></article>
-  <article><div><h2>Screen and classify</h2><p>Reviews shorter than four words and exact generic praise are excluded from theme counts. Remaining text is classified with explicit keyword rules; the rules are not semantic clustering.</p></div></article>
+  <article><div><h2>Load the supplied snapshot</h2><p>The app reads <code>data/review_snapshot.csv</code> locally. It does not collect new app-store reviews or crawl the web. Platform comparisons use the overlapping date window shared by both stores.</p></div></article>
+  <article><div><h2>Screen and classify</h2><p>Reviews shorter than four words and exact generic praise are excluded from theme counts. Remaining text is assigned one primary theme using explicit, word-boundary keyword rules; the rules are not semantic clustering. Redacted review excerpts are shown as examples, not proof of a theme or cause.</p></div></article>
   <article><div><h2>Count fee mentions</h2><p>Fee-related terms are counted as mentions only. They do not prove a user misunderstood a fee or that a charge was incorrect.</p></div></article>
   <article><div><h2>Draft a pulse</h2><p>A deterministic template turns aggregate counts into editable copy. No review text is sent to an LLM, and no LLM agent is connected in this prototype.</p></div></article>
   <article><div><h2>Human decision</h2><p>Approve and request-changes buttons demonstrate the review gate in the current browser session. They do not save or publish content.</p></div></article>
