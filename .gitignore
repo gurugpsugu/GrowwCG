@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.vercel/
+data/groww_reviews.csv
+data/review_intelligence/
