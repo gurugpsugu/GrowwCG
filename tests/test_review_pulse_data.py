@@ -8,6 +8,7 @@ from src.review_intelligence.pulse_data import (
     build_pulse,
     classify_review,
     list_reviews,
+    redact_review_text,
     validate_search_term,
 )
 from src.review_intelligence.prepare_public_snapshot import prepare_public_snapshot
@@ -49,8 +50,15 @@ class ReviewPulseDataTests(unittest.TestCase):
         self.assertIn("Trading and orders", {item["theme"] for item in result["top_issues"]})
 
     def test_search_rejects_personal_identifiers_and_page_size_is_bounded(self):
-        with self.assertRaisesRegex(ValueError, "personal or account identifiers"):
-            validate_search_term("name@example.com")
+        for term in (
+            "name@example.com",
+            "OTP is 123456",
+            "account number 12345678",
+            "my name is Kavya Narayan",
+        ):
+            with self.subTest(term=term):
+                with self.assertRaisesRegex(ValueError, "personal or account identifiers"):
+                    validate_search_term(term)
         with self.assertRaisesRegex(ValueError, "Page size"):
             list_reviews([], page_size=51)
 
@@ -263,16 +271,33 @@ class ReviewPulseDataTests(unittest.TestCase):
             "rating": "1",
             "review_date": "2026-11-24",
             "review_title": "",
-            "review_text": "Please call 9876543210 or email person@example.com",
+            "review_text": (
+                "My name is Kavya Narayan. Please call 9876543210 or email person@example.com. "
+                "My account number is 12345678 and OTP is 123456."
+            ),
             "source_url": "https://play.google.com/store/apps/details?id=com.example",
         }]
 
         result = list_reviews(rows)
         text = result["items"][0]["text"]
 
+        self.assertNotIn("Kavya Narayan", text)
         self.assertNotIn("9876543210", text)
         self.assertNotIn("person@example.com", text)
+        self.assertNotIn("12345678", text)
+        self.assertNotIn("123456", text)
+        self.assertIn("My name is [redacted]", text)
         self.assertEqual(result["items"][0]["source_url"], rows[0]["source_url"])
+
+    def test_redact_review_text_handles_name_introductions_and_labeled_secrets(self):
+        redacted = redact_review_text(
+            "My name is Asha Rao. Account no. 12345678. Verification code: 123456."
+        )
+
+        self.assertEqual(
+            redacted,
+            "My name is [redacted]. Account no. [redacted]. Verification code: [redacted].",
+        )
 
     def test_untrusted_review_urls_are_not_returned_as_links(self):
         rows = [{

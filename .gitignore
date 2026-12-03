@@ -7,3 +7,4 @@ __pycache__/
 .vercel/
 data/groww_reviews.csv
 data/review_intelligence/
+data/review_snapshot_with_live_reviews.csv

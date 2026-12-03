@@ -110,6 +110,13 @@ THEME_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         ),
     ),
 )
+REVIEW_THEMES = tuple(theme for theme, _ in THEME_RULES) + ("Other / unclear",)
+REVIEW_MOOD_RATINGS = {
+    "critical": (1, 2),
+    "mixed": (3,),
+    "positive": (4, 5),
+    "unrated": (),
+}
 
 FEE_MENTION_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Brokerage", ("brokerage",)),
@@ -132,16 +139,31 @@ PLATFORM_LABELS = {
 }
 
 _WORD_RE = re.compile(r"\b[\w'-]+\b", re.UNICODE)
-_EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+(?![\w.-])", re.IGNORECASE)
+_EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+(?![\w-])", re.IGNORECASE)
 _PAN_RE = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.IGNORECASE)
 _AADHAAR_RE = re.compile(r"(?<!\d)(?:\d[ -]?){11}\d(?!\d)")
 _PHONE_RE = re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{9}(?!\d)")
 _LONG_NUMBER_RE = re.compile(r"(?<!\d)\d{9,18}(?!\d)")
 _URL_RE = re.compile(r"\bhttps?://\S+", re.IGNORECASE)
+_ACCOUNT_NUMBER_RE = re.compile(
+    r"\b((?:account|acct\.?|a/c)\s*(?:number|no\.?|#)?\s*(?:is\s*)?[:#-]?\s*)\d{6,18}\b",
+    re.IGNORECASE,
+)
+_OTP_RE = re.compile(
+    r"\b((?:otp|one[- ]time\s+password|verification\s+code)\s*(?:is\s*)?[:#-]?\s*)\d{4,8}\b",
+    re.IGNORECASE,
+)
+_NAME_INTRO_RE = re.compile(
+    r"\b(my\s+name\s+is\s+)(?:[\w]\.\s+){0,2}[\w][\w'-]*(?:\s+[\w][\w'-]*){0,2}",
+    re.IGNORECASE,
+)
 _SENSITIVE_SEARCH_RE = re.compile(
     r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[A-Z]{5}\d{4}[A-Z]\b|"
     r"(?<!\d)(?:\d[ -]?){11}\d(?!\d)|(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{9}(?!\d)|"
-    r"(?<!\d)\d{9,18}(?!\d)",
+    r"(?<!\d)\d{9,18}(?!\d)|"
+    r"\b(?:otp|one[- ]time\s+password|verification\s+code)\s*(?:is\s*)?[:#-]?\s*\d{4,8}\b|"
+    r"\b(?:account|acct\.?|a/c)\s*(?:number|no\.?|#)?\s*(?:is\s*)?[:#-]?\s*\d{6,18}\b|"
+    r"\bmy\s+name\s+is\s+(?:[\w]\.\s+){0,2}[\w][\w'-]*(?:\s+[\w][\w'-]*){0,2}",
     re.IGNORECASE,
 )
 
@@ -166,6 +188,16 @@ def _rating(row: dict[str, str]) -> int | None:
     except (TypeError, ValueError):
         return None
     return rating if 1 <= rating <= 5 else None
+
+
+def review_mood(rating: int | None) -> str:
+    if rating is None:
+        return "unrated"
+    if rating <= 2:
+        return "critical"
+    if rating == 3:
+        return "mixed"
+    return "positive"
 
 
 def _review_text(row: dict[str, str]) -> str:
@@ -521,7 +553,10 @@ def redact_review_text(text: str) -> str:
     redacted = _PAN_RE.sub("[redacted]", redacted)
     redacted = _AADHAAR_RE.sub("[redacted]", redacted)
     redacted = _PHONE_RE.sub("[redacted]", redacted)
+    redacted = _OTP_RE.sub(r"\1[redacted]", redacted)
+    redacted = _ACCOUNT_NUMBER_RE.sub(r"\1[redacted]", redacted)
     redacted = _LONG_NUMBER_RE.sub("[redacted]", redacted)
+    redacted = _NAME_INTRO_RE.sub(r"\1[redacted]", redacted)
     return re.sub(r"\s+", " ", redacted).strip()
 
 
@@ -546,7 +581,10 @@ def list_reviews(
     *,
     source: str = "",
     rating: int | None = None,
+    mood: str = "",
+    theme: str = "",
     query: str = "",
+    sort: str = "newest",
     page: int = 1,
     page_size: int = 20,
 ) -> dict[str, Any]:
@@ -554,30 +592,45 @@ def list_reviews(
         raise ValueError("Page must be at least 1.")
     if page_size < 1 or page_size > 50:
         raise ValueError("Page size must be between 1 and 50.")
+    if mood and mood not in REVIEW_MOOD_RATINGS:
+        raise ValueError("Unknown mood filter.")
+    if theme and theme not in REVIEW_THEMES:
+        raise ValueError("Unknown review theme.")
+    if sort not in {"newest", "oldest"}:
+        raise ValueError("Sort must be newest or oldest.")
     safe_query = validate_search_term(query).casefold()
 
     matches = []
     for row in rows:
         if source and row.get("platform") != source:
             continue
-        if rating is not None and _rating(row) != rating:
+        row_rating = _rating(row)
+        if rating is not None and row_rating != rating:
             continue
         text = _review_text(row)
         if safe_query and safe_query not in text.casefold():
             continue
-        matches.append((row, text))
+        row_theme = classify_review(text)
+        if theme and row_theme != theme:
+            continue
+        if mood == "unrated" and row_rating is not None:
+            continue
+        if mood and mood != "unrated" and row_rating not in REVIEW_MOOD_RATINGS[mood]:
+            continue
+        matches.append((row, text, row_rating, row_theme))
 
-    matches.sort(key=lambda item: _review_date(item[0]), reverse=True)
+    matches.sort(key=lambda item: _review_date(item[0]), reverse=sort == "newest")
     total = len(matches)
     start = (page - 1) * page_size
     items = []
-    for row, text in matches[start:start + page_size]:
+    for row, text, rating_value, theme_value in matches[start:start + page_size]:
         items.append({
             "platform": row.get("platform") or "Unknown",
-            "rating": _rating(row),
+            "rating": rating_value,
+            "mood": review_mood(rating_value),
             "date": _review_date(row),
             "text": redact_review_text(text),
-            "theme": classify_review(text),
+            "theme": theme_value,
             "fee_mentions": _fee_mentions(text),
             "source_url": _safe_source_url(row.get("source_url", "")),
         })
