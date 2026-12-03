@@ -7,6 +7,7 @@ from src.review_intelligence.pulse_data import (
     _fee_mentions,
     build_pulse,
     classify_review,
+    classify_tone,
     list_reviews,
     redact_review_text,
     validate_search_term,
@@ -61,6 +62,46 @@ class ReviewPulseDataTests(unittest.TestCase):
                     validate_search_term(term)
         with self.assertRaisesRegex(ValueError, "Page size"):
             list_reviews([], page_size=51)
+
+    def test_tone_filter_uses_wording_separately_from_star_rating(self):
+        rows = [
+            {
+                "platform": "Google Play",
+                "rating": rating,
+                "review_date": "2026-11-24",
+                "review_title": "",
+                "review_text": "Honestly, customer support solved my issue and I appreciate this.",
+            }
+            for rating in ("1", "5")
+        ] + [{
+            "platform": "Apple App Store",
+            "rating": "5",
+            "review_date": "2026-11-23",
+            "review_title": "",
+            "review_text": "Yeah right, what a joke this support is.",
+        }]
+
+        genuine = list_reviews(rows, tone="genuine")
+        genuine_one_star = list_reviews(rows, tone="genuine", rating=1)
+        sarcastic = list_reviews(rows, tone="sarcastic")
+
+        self.assertEqual(classify_tone(rows[0]["review_text"]), "genuine")
+        self.assertEqual([item["rating"] for item in genuine["items"]], [1, 5])
+        self.assertEqual(genuine_one_star["total"], 1)
+        self.assertEqual(sarcastic["items"][0]["tone"], "sarcastic")
+
+    def test_supporting_review_popup_quotes_are_not_truncated(self):
+        review_text = "Customer support ignored my account question. " + "Please help resolve this issue. " * 12
+        result = build_pulse([{
+            "platform": "Google Play",
+            "rating": "1",
+            "review_date": "2026-11-24",
+            "review_title": "",
+            "review_text": review_text,
+        }])
+
+        quote = result["top_issues"][0]["supporting_reviews"][0]["quote"]
+        self.assertEqual(quote, review_text.strip())
 
     def test_platform_segments_use_independent_denominators_and_shared_rules(self):
         rows = [

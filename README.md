@@ -8,7 +8,7 @@ The app is separate from Chatterbox and contains no M4 mutual-fund FAQ code.
 
 - Shows overall and side-by-side Android (Google Play) / iOS (Apple App Store) review signals.
 - Restricts platform comparisons to the date-range overlap shared by both stores, then shows the aligned sample sizes and platform-specific denominators.
-- Provides a searchable review explorer with platform, theme, exact-star, and rating-based mood filters, plus newest/oldest sorting and common identifier redaction.
+- Provides a searchable review explorer with platform, theme, wording-cue tone filters, and an independent exact-star picker, plus newest/oldest sorting and common identifier redaction. Tone cues include sarcastic, insulting, genuine, playful, frustrated, confused, or unclear.
 - Keeps the supplied-snapshot analysis separate from a dedicated live-fetch and analysis page.
 - Shows primary keyword-theme counts, platform breakdowns, observed cross-platform differences, and redacted excerpts from actual included reviews.
 - Generates an editable pulse draft from transparent keyword-based counts.
@@ -21,14 +21,14 @@ The app is separate from Chatterbox and contains no M4 mutual-fund FAQ code.
 - Evidence excerpts are redacted examples from the supplied snapshot, not proof of cause or representative customer sentiment.
 - Reviews under four words and exact generic-praise phrases are excluded from theme counts.
 - 1–2 star ratings are a triage signal, not proof of cause or representative customer sentiment.
-- Review explorer mood labels are rating buckets only: Critical (1–2 stars), Mixed (3 stars), Positive (4–5 stars), and Unrated. They are not inferred from review wording.
+- Review tone labels use simple phrase cues, are not sentiment analysis, and may misread sarcasm or intent.
 - Fee keyword matches do not establish that a fee was misunderstood or charged incorrectly.
 - The checked-in snapshot is static. A separate, optional manual demo fetch uses unofficial public-store scraping.
 - The snapshot has no app-version field, so review cards cannot show app versions.
 
 ## Live-fetch demonstration
 
-The **Fetch reviews** page (`/live-fetch`) has a **Fetch last 7 days** button and displays analysis of that fetched batch only. The Pulse and Reviews pages always continue to use the original `data/review_snapshot.csv`.
+The **Fetch reviews** page (`/live-fetch`) has a **Fetch last 7 days** button and displays analysis of that fetched batch only. It also creates a seven-day email draft with a preview-only email layout. The Pulse page has an editable snapshot draft and the same email preview. Neither page sends email. The Pulse and Reviews pages always continue to use the original `data/review_snapshot.csv`.
 
 Each pull checks at most 100 Google Play and 50 Apple App Store reviews in India, then keeps only reviews in the rolling seven-day UTC window. The Google Play query is English-language only. Reviewer names and review IDs are discarded; common email, phone, PAN, Aadhaar, long-number, URL, labeled account-number, and labeled OTP patterns, as well as explicit “my name is” introductions, are redacted from titles and text. Automated redaction is imperfect and cannot guarantee PII-free output, so review excerpts before sharing.
 

@@ -531,6 +531,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .draft-snapshot { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 14px; padding: 13px 16px; }
 .draft-snapshot h2 { margin: 0; font-size: .94rem; }
 .draft-snapshot p { margin: 2px 0 0; color: var(--muted); font-size: .72rem; }
+.draft-snapshot-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pulse-hero h1 { max-width: 650px; }
+.pulse-hero > p { max-width: 620px; }
+.hero-flourish {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 28px;
+  display: grid;
+  width: 184px;
+  gap: 5px;
+  padding: 15px;
+  transform: translateY(-42%) rotate(4deg);
+  border: 1px solid #dfd2b7;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fffdf7, #f8edcf);
+  box-shadow: 0 9px 22px rgb(75 90 63 / 11%);
+}
+.hero-flourish-tag { color: #8b7550; font-size: .55rem; font-weight: 800; letter-spacing: .12em; }
+.hero-flourish strong { font-family: Georgia, serif; font-size: 1.08rem; line-height: 1.2; }
+.hero-flourish small { color: var(--muted); font-size: .65rem; }
+.hero-flourish-line { width: 100%; height: 22px; color: var(--green); }
+.hero-flourish-line svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .detail-dialog {
   width: min(680px, calc(100vw - 28px));
   max-width: none;
@@ -551,7 +574,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .detail-body { max-height: calc(82vh - 68px); padding: 18px 20px 22px; overflow: auto; }
 .detail-body p { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
 .detail-body .detail-lead { color: var(--ink); font-weight: 650; }
-.detail-body blockquote { margin: 9px 0; padding: 11px 13px; border-left: 3px solid var(--lagoon); border-radius: 0 11px 11px 0; background: #f1f7ee; line-height: 1.55; }
+.detail-body .detail-full-review { color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+.detail-body blockquote { margin: 9px 0; padding: 11px 13px; border-left: 3px solid var(--lagoon); border-radius: 0 11px 11px 0; background: #f1f7ee; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
 .detail-body cite { display: block; margin-top: 6px; color: var(--muted); font-size: .75rem; font-style: normal; }
 .detail-body textarea { width: 100%; min-height: 220px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: #fffefb; color: var(--ink); font: inherit; resize: vertical; }
 .review-filter-card { margin: 14px 0 12px; padding: 18px; }
@@ -564,9 +588,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filter-choice { min-height: 36px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fffefb; color: var(--ink); font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; transition: transform .14s ease, background .14s ease, border-color .14s ease; }
 .filter-choice:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--lagoon); }
 .filter-choice[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: var(--green); }
-.filter-choice[data-filter-group="mood"][data-value="critical"][aria-pressed="true"] { border-color: var(--coral); background: var(--coral-soft); color: #854d3d; }
-.filter-choice[data-filter-group="mood"][data-value="mixed"][aria-pressed="true"] { border-color: var(--mango); background: var(--mango-soft); color: #805b16; }
-.filter-choice[data-filter-group="mood"][data-value="positive"][aria-pressed="true"] { border-color: var(--lagoon); background: #e2f2eb; color: #286c59; }
+.filter-choice[data-filter-group="tone"][data-value="sarcastic"][aria-pressed="true"] { border-color: var(--coral); background: var(--coral-soft); color: #854d3d; }
+.filter-choice[data-filter-group="tone"][data-value="genuine"][aria-pressed="true"] { border-color: var(--lagoon); background: #e2f2eb; color: #286c59; }
+.filter-choice[data-filter-group="tone"][data-value="frustrated"][aria-pressed="true"] { border-color: var(--mango); background: var(--mango-soft); color: #805b16; }
 .filter-choice[data-filter-group="rating"] { min-width: 42px; color: #956b18; }
 .filter-choice[data-filter-group="rating"][aria-pressed="true"] { border-color: var(--mango); background: var(--mango-soft); color: #805b16; }
 .review-filter-help { margin: 6px 0 0; color: var(--muted); font-size: .68rem; }
@@ -606,18 +630,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   cursor: pointer;
   transition: transform .16s ease, box-shadow .16s ease;
 }
-.review-snapshot.mood-critical { border-left: 4px solid var(--coral); background: linear-gradient(110deg, #fff8f4, var(--card) 48%); }
-.review-snapshot.mood-mixed { border-left: 4px solid var(--mango); background: linear-gradient(110deg, #fffbef, var(--card) 48%); }
-.review-snapshot.mood-positive { border-left: 4px solid var(--lagoon); background: linear-gradient(110deg, #f3fbf5, var(--card) 48%); }
-.review-snapshot.mood-unrated { border-left: 4px solid #b7acc9; }
+.review-snapshot.tone-sarcastic { border-left: 4px solid var(--coral); background: linear-gradient(110deg, #fff8f4, var(--card) 48%); }
+.review-snapshot.tone-insulting { border-left: 4px solid #c96561; background: linear-gradient(110deg, #fff4f3, var(--card) 48%); }
+.review-snapshot.tone-genuine { border-left: 4px solid var(--lagoon); background: linear-gradient(110deg, #f3fbf5, var(--card) 48%); }
+.review-snapshot.tone-playful { border-left: 4px solid #b9a8d1; background: linear-gradient(110deg, #faf6ff, var(--card) 48%); }
+.review-snapshot.tone-frustrated { border-left: 4px solid var(--mango); background: linear-gradient(110deg, #fffbef, var(--card) 48%); }
+.review-snapshot.tone-confused { border-left: 4px solid #88a8c9; background: linear-gradient(110deg, #f3f8fc, var(--card) 48%); }
+.review-snapshot.tone-unclear { border-left: 4px solid #b7acc9; }
 .review-snapshot-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .review-snapshot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: .68rem; }
 .star-rating { color: #956b18; font-size: .84rem; letter-spacing: .04em; white-space: nowrap; }
-.mood-badge { padding: 3px 8px; border-radius: 999px; font-size: .64rem; font-weight: 750; white-space: nowrap; }
-.mood-badge.critical { background: var(--coral-soft); color: #854d3d; }
-.mood-badge.mixed { background: var(--mango-soft); color: #805b16; }
-.mood-badge.positive { background: #e2f2eb; color: #286c59; }
-.mood-badge.unrated { background: var(--lavender); color: #645777; }
+.tone-badge { padding: 3px 8px; border-radius: 999px; background: var(--lavender); color: #645777; font-size: .64rem; font-weight: 750; white-space: nowrap; }
 .review-snapshot-text { display: -webkit-box; overflow: hidden; color: var(--ink); font-size: .78rem; line-height: 1.42; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .review-snapshot-hint { color: var(--green); font-size: .67rem; font-weight: 700; }
 .search-note { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--muted); font-size: .73rem; }
@@ -691,6 +714,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   #divergence { overflow-x: auto; }
   .trend-labels { min-width: 580px; }
   .draft-snapshot { align-items: flex-start; flex-direction: column; }
+  .draft-snapshot-actions { width: 100%; }
   .workflow-toolbar-top { align-items: flex-start; flex-direction: column; }
   .workflow-controls { justify-content: flex-start; }
   .workflow-log { align-items: flex-start; flex-direction: column; gap: 4px; }
@@ -698,6 +722,36 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .detail-dialog { border-radius: 17px; }
   .detail-body { padding: 15px; }
 }
+@media (max-width: 760px) {
+  .hero-flourish { display: none; }
+  .pulse-hero h1, .pulse-hero > p { max-width: 100%; }
+}
+.email-preview {
+  overflow: hidden;
+  border: 1px solid #e7dcc4;
+  border-radius: 19px;
+  background: #fffdf8;
+  box-shadow: 0 12px 30px rgb(75 90 63 / 9%);
+}
+.email-preview-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 17px;
+  border-bottom: 1px dashed #d9c9a9;
+  background: linear-gradient(110deg, #f3f8eb, #fff1e8);
+}
+.email-preview-banner strong { font-family: Georgia, serif; font-size: 1rem; }
+.email-preview-stamp { padding: 4px 8px; border: 1px solid #7b9b7a; border-radius: 999px; color: #527254; font-size: .55rem; font-weight: 850; letter-spacing: .08em; white-space: nowrap; }
+.email-preview-fields { padding: 10px 17px 4px; }
+.email-preview-field { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid #eee8dc; font-size: .78rem; }
+.email-preview-field:last-child { border-bottom: 0; }
+.email-preview-field span:first-child { color: var(--muted); font-weight: 750; }
+.email-preview-field span:last-child { overflow-wrap: anywhere; }
+.email-preview-subject { color: var(--ink); font-weight: 750; }
+.email-preview-body { max-height: 46vh; padding: 18px; overflow: auto; background: white; color: var(--ink); font-size: .88rem; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+.email-preview-footnote { margin: 0 !important; padding: 10px 17px 14px; background: #fffdf8; color: var(--muted) !important; font-size: .68rem !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
   .workflow-edge.is-active { animation: none; }
@@ -764,6 +818,41 @@ function growwDetailQuote(text, citation) {
   quote.append(cite);
   return quote;
 }
+function openEmailPreview({sender, recipient, subject, body}) {
+  const email = document.createElement("article");
+  email.className = "email-preview";
+  const banner = document.createElement("div");
+  banner.className = "email-preview-banner";
+  const heading = document.createElement("strong");
+  heading.textContent = "A little note from the review desk";
+  const stamp = document.createElement("span");
+  stamp.className = "email-preview-stamp";
+  stamp.textContent = "DRAFT · NOT SENT";
+  banner.append(heading, stamp);
+  const fields = document.createElement("div");
+  fields.className = "email-preview-fields";
+  for (const [label, value, className = ""] of [
+    ["From", sender],
+    ["To", recipient],
+    ["Subject", subject, "email-preview-subject"]
+  ]) {
+    const row = document.createElement("div");
+    row.className = "email-preview-field";
+    const fieldLabel = document.createElement("span");
+    fieldLabel.textContent = label;
+    const fieldValue = document.createElement("span");
+    fieldValue.className = className;
+    fieldValue.textContent = value;
+    row.append(fieldLabel, fieldValue);
+    fields.append(row);
+  }
+  const message = document.createElement("div");
+  message.className = "email-preview-body";
+  message.textContent = body;
+  const note = growwDetailParagraph("Preview only. Nothing is emailed, published, or saved to a mailbox.", "email-preview-footnote");
+  email.append(banner, fields, message, note);
+  openGrowwDetail("Email draft preview", email);
+}
 document.getElementById("detail-close").addEventListener("click", () => growwDetailDialog.close());
 growwDetailDialog.addEventListener("keydown", event => {
   if (event.key === "Escape") {
@@ -790,10 +879,16 @@ PULSE_PAGE = _page(
     "Weekly Pulse",
     "pulse",
     """
-<section class="hero dashboard-hero">
+<section class="hero dashboard-hero pulse-hero">
   <div class="eyebrow">GROWWCG · WEEKLY PRODUCT PULSE</div>
   <h1>This week at a glance.</h1>
   <p>Customer signals across Android and iOS · original snapshot stays separate from live pulls.</p>
+  <div class="hero-flourish" aria-hidden="true">
+    <span class="hero-flourish-tag">GROWWCG · FIELD NOTE</span>
+    <strong>Signals, not noise.</strong>
+    <small>A tiny dispatch from the app stores</small>
+    <span class="hero-flourish-line"><svg viewBox="0 0 160 24"><path d="M2 13h28l8-8 9 15 10-19 10 18 8-7h25l8-7 8 14 8-8h32" /></svg></span>
+  </div>
   <div id="coverage" class="chip" aria-live="polite">Loading review sample…</div>
   <div class="actions"><a class="button primary" href="/live-fetch">Fetch this week</a></div>
 </section>
@@ -836,7 +931,10 @@ PULSE_PAGE = _page(
 </section>
 <section class="card draft-snapshot">
   <div><h2>Weekly pulse draft</h2><p>Generated from the current snapshot · editable and session-only</p></div>
-  <button class="button primary" id="open-draft" type="button" disabled>Open draft</button>
+  <div class="draft-snapshot-actions">
+    <button class="button primary" id="preview-draft" type="button" disabled>Preview as email</button>
+    <button class="button" id="open-draft" type="button" disabled>Edit draft</button>
+  </div>
 </section>
 <textarea class="draft" id="draft" hidden disabled aria-label="Editable weekly pulse draft"></textarea>
 <p class="status" id="approval-status" role="status" aria-live="polite"></p>
@@ -1263,8 +1361,19 @@ async function loadPulse() {
   draft.value = pulseDraft(data);
   draft.disabled = false;
   document.getElementById("open-draft").disabled = false;
+  const previewDraft = document.getElementById("preview-draft");
+  previewDraft.dataset.subject = `Weekly review pulse · ${range}`;
+  previewDraft.disabled = false;
 }
 document.getElementById("open-draft").addEventListener("click", openDraftDetails);
+document.getElementById("preview-draft").addEventListener("click", () => {
+  openEmailPreview({
+    sender: "pulse@growwcg.example",
+    recipient: "product-team@example.com",
+    subject: document.getElementById("preview-draft").dataset.subject,
+    body: document.getElementById("draft").value
+  });
+});
 loadPulse().catch(error => {
   setText("coverage", error.message);
   document.getElementById("issues").textContent = "Review data is unavailable.";
@@ -1292,22 +1401,25 @@ REVIEWS_PAGE = _page(
     <legend>Platform</legend>
     <div class="filter-choices" role="group" aria-label="Filter by platform">
       <button class="filter-choice" type="button" data-filter-group="source" data-value="" aria-pressed="true">All stores</button>
-      <button class="filter-choice" type="button" data-filter-group="source" data-value="Google Play" aria-pressed="false">🤖 Android</button>
-      <button class="filter-choice" type="button" data-filter-group="source" data-value="Apple App Store" aria-pressed="false">🍎 iOS</button>
+      <button class="filter-choice" type="button" data-filter-group="source" data-value="Google Play" aria-pressed="false">Android · Google Play</button>
+      <button class="filter-choice" type="button" data-filter-group="source" data-value="Apple App Store" aria-pressed="false">iOS · App Store</button>
     </div>
     <input id="source" type="hidden" value="">
   </fieldset>
   <fieldset class="filter-group">
-    <legend>Mood lens</legend>
-    <div class="filter-choices" role="group" aria-label="Filter by rating-based mood">
-      <button class="filter-choice" type="button" data-filter-group="mood" data-value="" aria-pressed="true">All moods</button>
-      <button class="filter-choice" type="button" data-filter-group="mood" data-value="critical" aria-pressed="false">😟 Critical · 1–2★</button>
-      <button class="filter-choice" type="button" data-filter-group="mood" data-value="mixed" aria-pressed="false">😐 Mixed · 3★</button>
-      <button class="filter-choice" type="button" data-filter-group="mood" data-value="positive" aria-pressed="false">😊 Positive · 4–5★</button>
-      <button class="filter-choice" type="button" data-filter-group="mood" data-value="unrated" aria-pressed="false">▫️ Unrated</button>
+    <legend>Mood lens · wording cues</legend>
+    <div class="filter-choices" role="group" aria-label="Filter by review tone">
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="" aria-pressed="true">All tones</button>
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="sarcastic" aria-pressed="false">Sarcastic</button>
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="insulting" aria-pressed="false">Insulting</button>
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="genuine" aria-pressed="false">Genuine</button>
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="playful" aria-pressed="false">Playful</button>
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="frustrated" aria-pressed="false">Frustrated</button>
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="confused" aria-pressed="false">Confused</button>
+      <button class="filter-choice" type="button" data-filter-group="tone" data-value="unclear" aria-pressed="false">Unclear</button>
     </div>
-    <input id="mood" type="hidden" value="">
-    <p class="review-filter-help">Mood is grouped from star ratings only; review wording is not sentiment-analyzed.</p>
+    <input id="tone" type="hidden" value="">
+    <p class="review-filter-help">Rule-based wording cues are rough and may misread tone. Use the separate star picker for ratings.</p>
   </fieldset>
   <fieldset class="filter-group">
     <legend>Star rating</legend>
@@ -1360,11 +1472,14 @@ let currentPage = 1;
 let totalPages = 1;
 const pageSize = 20;
 const filters = document.getElementById("filters");
-const moodLabels = {
-  critical: {label: "Critical", icon: "😟", className: "critical"},
-  mixed: {label: "Mixed", icon: "😐", className: "mixed"},
-  positive: {label: "Positive", icon: "😊", className: "positive"},
-  unrated: {label: "Unrated", icon: "▫️", className: "unrated"}
+const toneLabels = {
+  sarcastic: {label: "Sarcastic", className: "sarcastic"},
+  insulting: {label: "Insulting", className: "insulting"},
+  genuine: {label: "Genuine", className: "genuine"},
+  playful: {label: "Playful", className: "playful"},
+  frustrated: {label: "Frustrated", className: "frustrated"},
+  confused: {label: "Confused", className: "confused"},
+  unclear: {label: "Unclear", className: "unclear"}
 };
 function safeStoreUrl(value) {
   try {
@@ -1382,12 +1497,12 @@ function updateFilterButtons() {
 function updateActiveFilters() {
   const active = [];
   const source = document.getElementById("source").value;
-  const mood = document.getElementById("mood").value;
+  const tone = document.getElementById("tone").value;
   const rating = document.getElementById("rating").value;
   const theme = document.getElementById("theme").value;
   const query = document.getElementById("query").value.trim();
-  if (source) active.push(source === "Google Play" ? "Android" : "iOS");
-  if (mood) active.push(`${moodLabels[mood].icon} ${moodLabels[mood].label}`);
+  if (source) active.push(source === "Google Play" ? "Android · Google Play" : "iOS · App Store");
+  if (tone) active.push(`Tone: ${toneLabels[tone].label}`);
   if (rating) active.push(`${rating}★`);
   if (theme) active.push(theme);
   if (query) active.push(`“${query}”`);
@@ -1397,8 +1512,8 @@ function updateActiveFilters() {
 function makeReview(item) {
   const card = document.createElement("button");
   card.type = "button";
-  const mood = moodLabels[item.mood] || moodLabels.unrated;
-  card.className = `review-snapshot mood-${mood.className}`;
+  const tone = toneLabels[item.tone] || toneLabels.unclear;
+  card.className = `review-snapshot tone-${tone.className}`;
   const meta = document.createElement("div");
   meta.className = "review-snapshot-head";
   const rating = document.createElement("strong");
@@ -1407,13 +1522,13 @@ function makeReview(item) {
   rating.setAttribute("aria-label", item.rating ? `${item.rating} out of 5 stars` : "Rating unavailable");
   const platform = document.createElement("span");
   platform.className = "chip";
-  platform.textContent = item.platform === "Google Play" ? "🤖 Android · Play" : item.platform === "Apple App Store" ? "🍎 iOS · App Store" : item.platform;
+  platform.textContent = item.platform === "Google Play" ? "Android · Google Play" : item.platform === "Apple App Store" ? "iOS · App Store" : item.platform;
   meta.append(rating, platform);
   const tags = document.createElement("div");
   tags.className = "review-snapshot-meta";
   const moodBadge = document.createElement("span");
-  moodBadge.className = `mood-badge ${mood.className}`;
-  moodBadge.textContent = `${mood.icon} ${mood.label}`;
+  moodBadge.className = "tone-badge";
+  moodBadge.textContent = tone.label;
   const theme = document.createElement("span");
   theme.textContent = item.theme;
   tags.append(moodBadge, theme);
@@ -1431,11 +1546,11 @@ function makeReview(item) {
   card.addEventListener("click", () => {
     const content = document.createElement("div");
     content.append(growwDetailParagraph(
-      `${item.platform} · ${item.rating ? `${item.rating}★` : "Rating unavailable"} · ${mood.label} rating lens · ${item.date || "Date unavailable"} · ${item.theme}`,
+      `${item.platform} · ${item.rating ? `${item.rating}★` : "Rating unavailable"} · ${tone.label} tone cue · ${item.date || "Date unavailable"} · ${item.theme}`,
       "detail-lead"
     ));
-    content.append(growwDetailParagraph(item.text || "(No review text)"));
-    content.append(growwDetailParagraph("Mood is grouped from the star rating only; it is not inferred from the review wording."));
+    content.append(growwDetailParagraph(item.text || "(No review text)", "detail-full-review"));
+    content.append(growwDetailParagraph("Tone labels use simple wording cues and can be wrong; star rating is shown separately."));
     if (item.fee_mentions.length) {
       content.append(growwDetailParagraph(`Matched terms: ${item.fee_mentions.join(", ")}.`));
     }
@@ -1467,7 +1582,7 @@ async function loadReviews() {
       body: JSON.stringify({
         source: document.getElementById("source").value,
         rating: document.getElementById("rating").value ? Number(document.getElementById("rating").value) : null,
-        mood: document.getElementById("mood").value,
+        tone: document.getElementById("tone").value,
         theme: document.getElementById("theme").value,
         query: document.getElementById("query").value.trim(),
         sort: document.getElementById("sort").value,
@@ -1515,7 +1630,7 @@ document.getElementById("theme").addEventListener("change", () => { currentPage 
 document.getElementById("sort").addEventListener("change", () => { currentPage = 1; loadReviews(); });
 document.getElementById("clear-filters").addEventListener("click", () => {
   document.getElementById("source").value = "";
-  document.getElementById("mood").value = "";
+  document.getElementById("tone").value = "";
   document.getElementById("rating").value = "";
   document.getElementById("theme").value = "";
   document.getElementById("query").value = "";
@@ -1566,6 +1681,12 @@ LIVE_FETCH_PAGE = _page(
   <div class="panel-heading"><h2 id="live-themes-heading">Signals in this batch</h2><span class="chip">Keyword themes</span></div>
   <div id="live-issues" class="batch-themes"><p class="sub">Fetch reviews to build this snapshot.</p></div>
 </section>
+<section class="card draft-snapshot" style="margin-top:14px" aria-labelledby="live-email-heading">
+  <div><h2 id="live-email-heading">Seven-day email draft</h2><p id="live-email-note">Fetch a batch to write a review summary · preview only</p></div>
+  <div class="draft-snapshot-actions">
+    <button class="button primary" id="preview-live-email" type="button" disabled>Preview as email</button>
+  </div>
+</section>
 <section class="card dashboard-panel archive-snapshot" style="margin-top:14px" aria-labelledby="archive-heading">
   <div><h2 id="archive-heading">Local archive</h2><button class="coverage-link" id="archive-status" type="button" aria-live="polite">Checking archive…</button></div>
   <a class="button" id="download-archive-bottom" href="/api/live-fetch/archive.csv" hidden>Download CSV</a>
@@ -1579,6 +1700,18 @@ let latestBatch = null;
 let latestArchive = null;
 function storeDate(value) {
   return value ? String(value).slice(0, 10) : "date unavailable";
+}
+function weeklyReviewDraft(batch) {
+  const analysis = batch.analysis;
+  const low = (analysis.rating_counts["1"] || 0) + (analysis.rating_counts["2"] || 0);
+  const reviewCount = batch.reviews.length;
+  const analyzedCount = analysis.analyzed_reviews;
+  const themes = analysis.top_issues.length
+    ? analysis.top_issues.map(item => `${item.theme} (${number(item.negative_count)} low-rated mention${item.negative_count === 1 ? "" : "s"})`).join("; ")
+    : "no recurring low-rated themes were found";
+  const platformCounts = Object.entries(batch.counts)
+    .map(([platform, count]) => `${platform}: ${number(count)}`).join("; ");
+  return `Hello team,\n\nHere is the latest seven-day review snapshot (${storeDate(batch.window_start)} to ${storeDate(batch.window_end)}).\n\nWe fetched ${number(reviewCount)} review${reviewCount === 1 ? "" : "s"} across ${platformCounts}. ${number(analyzedCount)} ${analyzedCount === 1 ? "review met" : "reviews met"} the prototype's minimum-text criteria for theme analysis; ${number(low)} ${low === 1 ? "review was" : "reviews were"} rated 1–2 stars. Leading low-rated themes: ${themes}.\n\nThis is a capped, best-effort sample, not representative customer research. Themes are keyword-classified, ratings are triage signals rather than proof of cause, and all excerpts should be reviewed before sharing.\n\nBest,\nGrowwCG Review Pulse`;
 }
 async function requestJson(url, options = {}) {
   let response;
@@ -1637,6 +1770,10 @@ function renderBatch(batch) {
   if (!analysis) throw new Error("The fetched batch has no analysis result.");
   latestBatch = batch;
   sessionStorage.setItem(LIVE_BATCH_KEY, JSON.stringify(batch));
+  const emailPreview = document.getElementById("preview-live-email");
+  emailPreview.dataset.subject = `Seven-day review pulse · ${storeDate(batch.window_start)} to ${storeDate(batch.window_end)}`;
+  emailPreview.disabled = false;
+  setText("live-email-note", `${number(batch.reviews.length)} reviews · generated from this batch · preview only`);
   setText("live-total", number(batch.reviews.length));
   setText("live-analyzed", number(analysis.analyzed_reviews));
   const low = (analysis.rating_counts["1"] || 0) + (analysis.rating_counts["2"] || 0);
@@ -1735,6 +1872,15 @@ document.getElementById("batch-details").addEventListener("click", () => {
   ));
   content.append(growwDetailParagraph("This panel analyzes the latest batch only. It does not change the original baseline analysis."));
   openGrowwDetail("Latest batch", content);
+});
+document.getElementById("preview-live-email").addEventListener("click", () => {
+  if (!latestBatch) return;
+  openEmailPreview({
+    sender: "pulse@growwcg.example",
+    recipient: "product-team@example.com",
+    subject: document.getElementById("preview-live-email").dataset.subject,
+    body: weeklyReviewDraft(latestBatch)
+  });
 });
 document.getElementById("archive-status").addEventListener("click", () => {
   if (!latestArchive) return;

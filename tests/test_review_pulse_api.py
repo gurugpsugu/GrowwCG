@@ -14,6 +14,37 @@ class ReviewPulseApiTests(unittest.TestCase):
         self.assertNotIn('id="fetch-live"', web_app.home())
         self.assertIn('id="fetch-live"', web_app.live_fetch_home())
         self.assertIn("live analysis stays separate from the baseline", web_app.live_fetch_home())
+        self.assertIn('id="preview-live-email"', web_app.live_fetch_home())
+        self.assertIn("function weeklyReviewDraft", web_app.live_fetch_home())
+        self.assertIn('id="preview-draft"', web_app.home())
+        self.assertIn("openEmailPreview", web_app.home())
+        self.assertNotIn("🤖", web_app.reviews_home())
+
+    def test_tone_filter_returns_wording_cues_without_replacing_star_filter(self):
+        rows = [
+            {
+                "platform": "Google Play",
+                "rating": "1",
+                "review_date": "2026-11-24",
+                "review_title": "",
+                "review_text": "Honestly, customer support solved my issue and I appreciate this.",
+            },
+            {
+                "platform": "Apple App Store",
+                "rating": "5",
+                "review_date": "2026-11-23",
+                "review_title": "",
+                "review_text": "Yeah right, what a joke this support is.",
+            },
+        ]
+        with patch.object(web_app, "load_reviews", return_value=rows):
+            genuine = web_app.review_list(web_app.ReviewSearchRequest(tone="genuine"))
+            one_star_genuine = web_app.review_list(web_app.ReviewSearchRequest(tone="genuine", rating=1))
+            sarcastic = web_app.review_list(web_app.ReviewSearchRequest(tone="sarcastic"))
+
+        self.assertEqual(genuine["items"][0]["tone"], "genuine")
+        self.assertEqual(one_star_genuine["total"], 1)
+        self.assertEqual(sarcastic["items"][0]["tone"], "sarcastic")
 
     def test_pulse_endpoint_exposes_balanced_platform_segments(self):
         result = web_app.pulse()
@@ -141,6 +172,10 @@ class ReviewPulseApiTests(unittest.TestCase):
         with self.assertRaises(web_app.HTTPException) as invalid_mood:
             web_app.review_list(web_app.ReviewSearchRequest(mood="angry"))
         self.assertEqual(invalid_mood.exception.status_code, 400)
+
+        with self.assertRaises(web_app.HTTPException) as invalid_tone:
+            web_app.review_list(web_app.ReviewSearchRequest(tone="angry"))
+        self.assertEqual(invalid_tone.exception.status_code, 400)
 
         with self.assertRaises(web_app.HTTPException) as invalid_theme:
             web_app.review_list(web_app.ReviewSearchRequest(theme="Unclassified"))

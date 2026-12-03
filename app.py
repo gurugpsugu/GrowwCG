@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from src.review_intelligence.pulse_data import (
     REVIEW_MOOD_RATINGS,
+    REVIEW_TONES,
     REVIEW_THEMES,
     build_pulse,
     list_reviews,
@@ -58,6 +59,7 @@ class ReviewSearchRequest(BaseModel):
     source: str = ""
     rating: int | None = None
     mood: str = ""
+    tone: str = ""
     theme: str = ""
     query: str = ""
     sort: str = "newest"
@@ -235,6 +237,8 @@ def review_list(request: ReviewSearchRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="Rating must be between 1 and 5.")
     if request.mood and request.mood not in REVIEW_MOOD_RATINGS:
         raise HTTPException(status_code=400, detail="Unknown mood filter.")
+    if request.tone and request.tone not in REVIEW_TONES:
+        raise HTTPException(status_code=400, detail="Unknown tone filter.")
     if request.theme and request.theme not in REVIEW_THEMES:
         raise HTTPException(status_code=400, detail="Unknown review theme.")
     if request.sort not in {"newest", "oldest"}:
@@ -254,6 +258,7 @@ def review_list(request: ReviewSearchRequest) -> dict[str, Any]:
             source=request.source,
             rating=request.rating,
             mood=request.mood,
+            tone=request.tone,
             theme=request.theme,
             query=request.query,
             sort=request.sort,

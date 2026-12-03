@@ -117,6 +117,33 @@ REVIEW_MOOD_RATINGS = {
     "positive": (4, 5),
     "unrated": (),
 }
+TONE_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "sarcastic",
+        ("yeah right", "as if", "thanks for nothing", "what a joke", "so much for", "sure, why not"),
+    ),
+    (
+        "insulting",
+        ("idiot", "idiotic", "stupid", "moron", "dumb", "fool", "useless people"),
+    ),
+    (
+        "genuine",
+        ("honestly", "genuinely", "sincerely", "from my experience", "i appreciate", "i am grateful"),
+    ),
+    (
+        "playful",
+        ("haha", "hahaha", "lol", "lmao", "😂", "😅"),
+    ),
+    (
+        "frustrated",
+        ("frustrated", "fed up", "unacceptable", "annoyed", "disappointed", "tired of", "again and again"),
+    ),
+    (
+        "confused",
+        ("confused", "unclear", "don't understand", "do not understand", "not sure", "how do i", "why does"),
+    ),
+)
+REVIEW_TONES = tuple(tone for tone, _ in TONE_RULES) + ("unclear",)
 
 FEE_MENTION_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Brokerage", ("brokerage",)),
@@ -132,6 +159,7 @@ def _compile_terms(terms: tuple[str, ...]) -> re.Pattern[str]:
 
 
 _THEME_PATTERNS = tuple((theme, _compile_terms(terms)) for theme, terms in THEME_RULES)
+_TONE_PATTERNS = tuple((tone, _compile_terms(terms)) for tone, terms in TONE_RULES)
 _FEE_MENTION_PATTERNS = tuple((label, _compile_terms(terms)) for label, terms in FEE_MENTION_RULES)
 PLATFORM_LABELS = {
     "Google Play": "Google Play · Android",
@@ -220,6 +248,17 @@ def classify_review(text: str) -> str:
     return best_theme
 
 
+@lru_cache(maxsize=16384)
+def classify_tone(text: str) -> str:
+    normalized = re.sub(r"\s+", " ", text.casefold())
+    scores = [
+        (len(pattern.findall(normalized)), tone)
+        for tone, pattern in _TONE_PATTERNS
+    ]
+    score, tone = max(scores, key=lambda item: item[0], default=(0, "unclear"))
+    return tone if score else "unclear"
+
+
 def _is_generic_praise(text: str, rating: int | None) -> bool:
     normalized = re.sub(r"[^\w\s]", "", text.casefold())
     normalized = re.sub(r"\s+", " ", normalized).strip()
@@ -289,8 +328,6 @@ def _supporting_reviews(
     examples = []
     for row, text, rating in selected:
         quote = redact_review_text(text)
-        if len(quote) > 220:
-            quote = quote[:217].rsplit(" ", 1)[0] + "..."
         examples.append({
             "platform": row.get("platform") or "Unknown",
             "rating": rating,
@@ -582,6 +619,7 @@ def list_reviews(
     source: str = "",
     rating: int | None = None,
     mood: str = "",
+    tone: str = "",
     theme: str = "",
     query: str = "",
     sort: str = "newest",
@@ -594,6 +632,8 @@ def list_reviews(
         raise ValueError("Page size must be between 1 and 50.")
     if mood and mood not in REVIEW_MOOD_RATINGS:
         raise ValueError("Unknown mood filter.")
+    if tone and tone not in REVIEW_TONES:
+        raise ValueError("Unknown tone filter.")
     if theme and theme not in REVIEW_THEMES:
         raise ValueError("Unknown review theme.")
     if sort not in {"newest", "oldest"}:
@@ -609,6 +649,9 @@ def list_reviews(
             continue
         text = _review_text(row)
         if safe_query and safe_query not in text.casefold():
+            continue
+        row_tone = classify_tone(text)
+        if tone and row_tone != tone:
             continue
         row_theme = classify_review(text)
         if theme and row_theme != theme:
@@ -628,6 +671,7 @@ def list_reviews(
             "platform": row.get("platform") or "Unknown",
             "rating": rating_value,
             "mood": review_mood(rating_value),
+            "tone": classify_tone(text),
             "date": _review_date(row),
             "text": redact_review_text(text),
             "theme": theme_value,
