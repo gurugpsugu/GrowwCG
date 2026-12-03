@@ -1684,7 +1684,8 @@ function renderBatch(batch) {
       issues.append(card);
     }
   }
-  document.getElementById("download-archive").hidden = false;
+  document.getElementById("download-archive").hidden = !batch.archive;
+  document.getElementById("download-archive-bottom").hidden = !batch.archive;
   if (batch.archive) renderArchiveStatus(batch.archive);
 }
 function renderArchiveStatus(archive) {
@@ -1705,7 +1706,13 @@ async function loadArchiveStatus() {
     document.getElementById("download-archive").hidden = true;
     document.getElementById("download-archive-bottom").hidden = true;
     latestArchive = archive;
-    setText("archive-status", `No live batches · ${number(archive.original_reviews)} baseline rows`);
+    if (archive.persistence_available === false) {
+      latestArchive = null;
+      setText("archive-status", "Live batches are not saved on Vercel");
+      setText("fetch-status", "Fetch-only mode · batches are not saved on Vercel");
+    } else {
+      setText("archive-status", `No live batches · ${number(archive.original_reviews)} baseline rows`);
+    }
   }
 }
 document.getElementById("fetch-limits").addEventListener("click", () => {
@@ -1749,10 +1756,9 @@ document.getElementById("fetch-live").addEventListener("click", async event => {
       headers: {Accept: "application/json"}
     });
     renderBatch(batch);
-    setText(
-      "fetch-status",
-      `Fetched ${number(batch.reviews.length)} reviews; appended ${number(batch.archive.appended_reviews)} rows to the local CSV.`
-    );
+    setText("fetch-status", batch.persistence_available === false
+      ? `Fetched ${number(batch.reviews.length)} reviews; this batch is not saved on Vercel.`
+      : `Fetched ${number(batch.reviews.length)} reviews; appended ${number(batch.archive.appended_reviews)} rows to the local CSV.`);
   } catch (error) {
     setText("fetch-status", error.message);
   } finally {

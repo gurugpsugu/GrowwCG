@@ -27,6 +27,7 @@ from src.review_intelligence.live_review_store import (
     ensure_local_archive_available,
     get_archive_status,
     get_latest_batch,
+    is_local_archive_available,
 )
 from src.review_intelligence.weekly_review_fetch import (
     APPLE_REVIEW_LIMIT,
@@ -183,10 +184,11 @@ def live_pulse(request: LiveReviewBatch) -> dict[str, Any]:
 @app.post("/api/fetch-weekly-reviews")
 def fetch_weekly_review_batch() -> dict[str, Any]:
     global _last_fetch_started
-    try:
-        ensure_local_archive_available()
-    except LiveReviewStoreError as error:
-        raise HTTPException(status_code=503, detail=str(error)) from error
+    if is_local_archive_available():
+        try:
+            ensure_local_archive_available()
+        except LiveReviewStoreError as error:
+            raise HTTPException(status_code=503, detail=str(error)) from error
 
     with _fetch_lock:
         now = monotonic()
@@ -204,8 +206,16 @@ def fetch_weekly_review_batch() -> dict[str, Any]:
         batch = fetch_weekly_reviews()
     except ReviewFetchError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
+
+    if not is_local_archive_available():
+        batch["archive"] = None
+        batch["persistence_available"] = False
+        batch["analysis"] = build_pulse(batch["reviews"])
+        return batch
+
     try:
         batch["archive"] = append_fetched_reviews(batch)
+        batch["persistence_available"] = True
         batch["analysis"] = build_pulse(batch["reviews"])
         return batch
     except LiveReviewStoreError as error:

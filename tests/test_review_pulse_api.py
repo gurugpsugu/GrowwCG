@@ -311,17 +311,35 @@ class ReviewPulseApiTests(unittest.TestCase):
         self.assertEqual(cooldown_error.exception.status_code, 429)
         fetch.assert_not_called()
 
-    def test_fetch_endpoint_refuses_nonpersistent_vercel_storage(self):
+    def test_fetch_endpoint_analyzes_batch_without_archive_on_vercel(self):
+        batch = {
+            "reviews": [],
+            "fetched_at": "2026-12-02T12:00:00Z",
+            "window_start": "2026-11-25T12:00:00Z",
+            "window_end": "2026-12-02T12:00:00Z",
+            "counts": {"Google Play": 0, "Apple App Store": 0},
+            "caps": {"Google Play": 100, "Apple App Store": 50},
+        }
         with (
             patch.dict(os.environ, {"VERCEL": "1"}),
-            patch.object(web_app, "fetch_weekly_reviews") as fetch,
+            patch.object(web_app, "_last_fetch_started", None),
+            patch.object(web_app, "fetch_weekly_reviews", return_value=batch),
+            patch.object(web_app, "append_fetched_reviews") as append,
         ):
-            with self.assertRaises(web_app.HTTPException) as unavailable:
-                web_app.fetch_weekly_review_batch()
+            result = web_app.fetch_weekly_review_batch()
 
-        self.assertEqual(unavailable.exception.status_code, 503)
-        self.assertIn("Vercel does not retain", unavailable.exception.detail)
-        fetch.assert_not_called()
+        self.assertFalse(result["persistence_available"])
+        self.assertIsNone(result["archive"])
+        self.assertEqual(result["analysis"]["dataset_reviews"], 0)
+        append.assert_not_called()
+
+    def test_vercel_archive_status_keeps_fetch_page_available(self):
+        with patch.dict(os.environ, {"VERCEL": "1"}):
+            result = web_app.live_archive_status()
+
+        self.assertFalse(result["persistence_available"])
+        self.assertFalse(result["exists"])
+        self.assertEqual(result["archived_live_reviews"], 0)
 
 
 if __name__ == "__main__":

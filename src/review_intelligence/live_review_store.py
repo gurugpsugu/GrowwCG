@@ -30,11 +30,15 @@ class LiveReviewStoreError(RuntimeError):
 
 
 def ensure_local_archive_available() -> None:
-    if os.environ.get("VERCEL"):
+    if not is_local_archive_available():
         raise LiveReviewStoreError(
             "Live review fetching and CSV appends are local-only; Vercel does not retain "
             "local file changes. Run GrowwCG locally to archive a fetched batch."
         )
+
+
+def is_local_archive_available() -> bool:
+    return not bool(os.environ.get("VERCEL"))
 
 
 def _archive_row(
@@ -119,11 +123,24 @@ def append_fetched_reviews(batch: dict[str, Any]) -> dict[str, Any]:
 
 
 def get_archive_status() -> dict[str, Any]:
+    if not is_local_archive_available():
+        original_count = len(load_reviews())
+        return {
+            "exists": False,
+            "persistence_available": False,
+            "file": str(LIVE_ARCHIVE_PATH.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+            "original_reviews": original_count,
+            "archived_live_reviews": 0,
+            "total_reviews": original_count,
+            "latest_batch_id": "",
+        }
+
     ensure_local_archive_available()
     if not LIVE_ARCHIVE_PATH.exists():
         original_count = len(load_reviews())
         return {
             "exists": False,
+            "persistence_available": True,
             "file": str(LIVE_ARCHIVE_PATH.relative_to(PROJECT_ROOT)).replace("\\", "/"),
             "original_reviews": original_count,
             "archived_live_reviews": 0,
@@ -134,6 +151,7 @@ def get_archive_status() -> dict[str, Any]:
     original_count, live_count, latest_batch_id = _read_archive_counts()
     return {
         "exists": True,
+        "persistence_available": True,
         "file": str(LIVE_ARCHIVE_PATH.relative_to(PROJECT_ROOT)).replace("\\", "/"),
         "original_reviews": original_count,
         "archived_live_reviews": live_count,

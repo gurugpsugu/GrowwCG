@@ -32,9 +32,9 @@ The **Fetch reviews** page (`/live-fetch`) has a **Fetch last 7 days** button an
 
 Each pull checks at most 100 Google Play and 50 Apple App Store reviews in India, then keeps only reviews in the rolling seven-day UTC window. The Google Play query is English-language only. Reviewer names and review IDs are discarded; common email, phone, PAN, Aadhaar, long-number, URL, labeled account-number, and labeled OTP patterns, as well as explicit “my name is” introductions, are redacted from titles and text. Automated redaction is imperfect and cannot guarantee PII-free output, so review excerpts before sharing.
 
-After a successful fetch, sanitized reviews are appended to `data/review_snapshot_with_live_reviews.csv`, a cumulative copy seeded from `data/review_snapshot.csv`. The original snapshot is never modified. The appended file identifies original rows, live rows, and fetch batches; overlapping reviews from repeat pulls are retained as separate fetch records. Download the cumulative CSV from the Fetch reviews page. The generated archive is ignored by Git.
+After a successful local fetch, sanitized reviews are appended to `data/review_snapshot_with_live_reviews.csv`, a cumulative copy seeded from `data/review_snapshot.csv`. The original snapshot is never modified. The appended file identifies original rows, live rows, and fetch batches; overlapping reviews from repeat pulls are retained as separate fetch records. Download the cumulative CSV from the Fetch reviews page. The generated archive is ignored by Git. On Vercel, fetching and analysis are available, but fetched batches are not saved because the function filesystem is not persistent.
 
-This append workflow is local-only. Vercel's function filesystem is not persistent, so the endpoint returns a clear error there instead of claiming the batch was saved. The local route also has a 30-second process-local cooldown; neither it nor the scraper is a production-grade data integration.
+The local route has a 30-second process-local cooldown; neither it nor the scraper is a production-grade data integration.
 
 ## Local setup
 
@@ -82,4 +82,4 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Vercel
 
-The FastAPI entrypoint is configured in `pyproject.toml`. Set the Vercel project root to this repository root. The static supplied-snapshot dashboard works on Vercel, but local CSV appends are intentionally disabled there; durable hosted storage must be configured before enabling live fetches on Vercel.
+The FastAPI entrypoint is configured in `pyproject.toml`. Set the Vercel project root to this repository root. The supplied-snapshot dashboard and fetch-only weekly analysis work on Vercel; durable hosted storage is required to retain fetched batches or download a cumulative archive.
